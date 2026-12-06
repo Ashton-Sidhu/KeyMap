@@ -32,4 +32,4 @@ Settings are saved locally in `~/Library/Application Support/KeyMap/Shortcuts.js
 
 GitHub release builds check for updates in the background once a day. KeyMap downloads and verifies signed updates using Sparkle and installs them when it can. Use **Check for Updates…** in the ⌘ menu for an immediate check. KeyMap 1.0.0 requires a one-time manual upgrade to install the updater.
 
-To publish an update, push a newer `vMAJOR.MINOR.PATCH` tag pointing to a commit from `main`. The workflow builds both Mac architectures, signs the app, and publishes the ZIP and a signed Sparkle feed. It notarizes and staples the app when both Apple notarization credentials are configured. If notarization is configured and fails, the workflow stops before publishing.
+To publish an update, push a newer `vMAJOR.MINOR.PATCH` tag pointing to a commit from `main`. The workflow builds both Mac architectures, signs the app, notarizes it, and publishes the ZIP and a signed Sparkle feed. A build is published only after signing and notarization succeed.

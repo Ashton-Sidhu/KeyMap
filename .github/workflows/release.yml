@@ -55,6 +55,8 @@ jobs:
           set -euo pipefail
           : "${MACOS_SIGNING_P12:?Missing signing certificate}"
           : "${MACOS_SIGNING_PASSWORD:?Missing signing certificate passphrase}"
+          : "${APPLE_NOTARY_ID:?Missing Apple notarization account}"
+          : "${APPLE_NOTARY_PASSWORD:?Missing Apple notarization password}"
           : "${SPARKLE_ED_PRIVATE_KEY:?Missing Sparkle private key}"
           umask 077
           p12="$RUNNER_TEMP/keymap-signing.p12"
@@ -73,6 +75,7 @@ jobs:
             awk '/"Developer ID Application:/ { print $2; exit }')"
           : "${identity:?The certificate does not contain a valid Developer ID Application identity}"
 
+          umask 022
           KEYMAP_SIGNING_IDENTITY="$identity" Scripts/package-release.sh "$GITHUB_REF_NAME"
 
       - name: Publish GitHub Release and appcast
