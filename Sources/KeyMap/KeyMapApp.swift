@@ -31,8 +31,11 @@ final class KeyMapApp: NSObject, NSApplicationDelegate {
                                     action: #selector(showSettings), keyEquivalent: ",")
         settings.target = self
         if Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") != nil {
-            let updater = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil,
+            let updater = SPUStandardUpdaterController(startingUpdater: false, updaterDelegate: nil,
                                                        userDriverDelegate: nil)
+            // GitHub's latest-release URL redirects to a different asset after each release.
+            updater.updater.httpHeaders = ["Cache-Control": "no-cache"]
+            updater.startUpdater()
             let checkUpdates = menu.addItem(withTitle: "Check for Updates…",
                                             action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)),
                                             keyEquivalent: "")
