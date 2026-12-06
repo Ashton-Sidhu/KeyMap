@@ -10,7 +10,7 @@ KeyMap requires macOS 13 or later. To build it, use Xcode or the Xcode Command L
 ./Scripts/build-app.sh
 ```
 
-Move `dist/KeyMap.app` to Applications and open it. The build script signs the app locally. Use the keyboard icon in the menu bar to edit shortcuts or quit.
+Move `dist/KeyMap.app` to Applications and open it. The build script signs the app locally. Use the ⌘ keycap in the menu bar to edit shortcuts or quit.
 
 ## Use KeyMap
 

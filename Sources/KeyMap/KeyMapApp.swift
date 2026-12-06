@@ -18,8 +18,11 @@ final class KeyMapApp: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        item.button?.image = NSImage(systemSymbolName: "keyboard", accessibilityDescription: "KeyMap")
-        item.button?.image?.isTemplate = true
+        let symbol = NSImage(systemSymbolName: "command.square", accessibilityDescription: "KeyMap")
+            ?? NSImage(systemSymbolName: "command", accessibilityDescription: "KeyMap")
+        let icon = symbol?.withSymbolConfiguration(.init(pointSize: 16, weight: .medium))
+        icon?.isTemplate = true
+        item.button?.image = icon
         item.button?.toolTip = "KeyMap"
         let menu = NSMenu()
         let settings = menu.addItem(withTitle: "Edit Shortcuts…",
