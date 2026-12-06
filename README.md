@@ -4,13 +4,15 @@ KeyMap is a macOS menu bar utility for assigning global keyboard shortcuts to ap
 
 ## Build and install
 
-KeyMap requires macOS 13 or later. To build it, use Xcode or the Xcode Command Line Tools with Swift 5.9 or later.
+KeyMap requires macOS 13 or later. Download the universal build from [GitHub Releases](https://github.com/Ashton-Sidhu/KeyMap/releases/latest), extract it, and move KeyMap to Applications.
+
+To build from source, use Xcode or the Xcode Command Line Tools with Swift 5.9 or later.
 
 ```sh
 ./Scripts/build-app.sh
 ```
 
-Move `dist/KeyMap.app` to Applications and open it. The build script signs the app locally. Use the ⌘ keycap in the menu bar to edit shortcuts or quit.
+Open `dist/KeyMap.app`. The build script uses a local ad-hoc signature and leaves automatic updates disabled on source builds. Use the ⌘ keycap in the menu bar to edit shortcuts or quit.
 
 ## Use KeyMap
 
@@ -25,3 +27,9 @@ Use Command, Option, or Control with a key, or use a function key. Shortcuts are
 If another launcher is using the same shortcuts, either quit it or release the overlapping bindings there. Click **Retry Shortcuts** in KeyMap if macOS reported a conflict.
 
 Settings are saved locally in `~/Library/Application Support/KeyMap/Shortcuts.json`. Back up that file to carry your shortcuts to another Mac.
+
+## Updates and releases
+
+GitHub release builds check for updates in the background once a day. KeyMap downloads and verifies signed updates using Sparkle and installs them when it can. Use **Check for Updates…** in the ⌘ menu for an immediate check. KeyMap 1.0.0 requires a one-time manual upgrade to install the updater.
+
+To publish an update, push a newer `vMAJOR.MINOR.PATCH` tag pointing to a commit from `main`. The workflow builds both Mac architectures, signs the app, and publishes the ZIP and a signed Sparkle feed. It notarizes and staples the app when both Apple notarization credentials are configured. If notarization is configured and fails, the workflow stops before publishing.

@@ -1,4 +1,5 @@
 import AppKit
+import Sparkle
 import SwiftUI
 
 @main
@@ -7,6 +8,7 @@ final class KeyMapApp: NSObject, NSApplicationDelegate {
     private let model = KeyMapModel()
     private var statusItem: NSStatusItem?
     private var settingsWindow: NSWindow?
+    private var updater: SPUStandardUpdaterController?
 
     static func main() {
         let app = NSApplication.shared
@@ -28,6 +30,15 @@ final class KeyMapApp: NSObject, NSApplicationDelegate {
         let settings = menu.addItem(withTitle: "Edit Shortcuts…",
                                     action: #selector(showSettings), keyEquivalent: ",")
         settings.target = self
+        if Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") != nil {
+            let updater = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil,
+                                                       userDriverDelegate: nil)
+            let checkUpdates = menu.addItem(withTitle: "Check for Updates…",
+                                            action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)),
+                                            keyEquivalent: "")
+            checkUpdates.target = updater
+            self.updater = updater
+        }
         menu.addItem(.separator())
         let quit = menu.addItem(withTitle: "Quit KeyMap", action: #selector(NSApplication.terminate(_:)),
                                 keyEquivalent: "q")

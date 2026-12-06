@@ -1,0 +1,86 @@
+name: Publish KeyMap
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: keymap-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref_type == 'tag'
+    runs-on: macos-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate release tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          latest="$(gh release view --json tagName --jq .tagName)"
+          python3 - "$GITHUB_REF_NAME" "$latest" <<'PY'
+          import re
+          import sys
+
+          def version(tag):
+              if not re.fullmatch(r"v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)", tag, re.ASCII):
+                  raise SystemExit(f"Invalid release tag: {tag}")
+              return tuple(map(int, tag[1:].split(".")))
+
+          tag, latest = sys.argv[1:]
+          if version(tag) <= version(latest):
+              raise SystemExit(f"{tag} must be newer than {latest}")
+          PY
+
+      - name: Build, sign, and package
+        env:
+          MACOS_SIGNING_P12: ${{ secrets.MACOS_SIGNING_P12 }}
+          MACOS_SIGNING_PASSWORD: ${{ secrets.MACOS_SIGNING_PASSWORD }}
+          APPLE_NOTARY_ID: ${{ secrets.APPLE_NOTARY_ID }}
+          APPLE_NOTARY_PASSWORD: ${{ secrets.APPLE_NOTARY_PASSWORD }}
+          SPARKLE_ED_PRIVATE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          : "${MACOS_SIGNING_P12:?Missing signing certificate}"
+          : "${MACOS_SIGNING_PASSWORD:?Missing signing certificate passphrase}"
+          : "${SPARKLE_ED_PRIVATE_KEY:?Missing Sparkle private key}"
+          umask 077
+          p12="$RUNNER_TEMP/keymap-signing.p12"
+          keychain="$RUNNER_TEMP/keymap-signing.keychain-db"
+          keychain_password="$(openssl rand -hex 32)"
+          trap 'if [ -f "$p12" ]; then unlink "$p12"; fi; security delete-keychain "$keychain" >/dev/null 2>&1 || true' EXIT
+          printf '%s' "$MACOS_SIGNING_P12" | base64 -D > "$p12"
+
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 1800 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security import "$p12" -P "$MACOS_SIGNING_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$keychain"
+          security list-keychains -d user -s "$keychain"
+          identity="$(security find-identity -v -p codesigning "$keychain" |
+            awk '/"Developer ID Application:/ { print $2; exit }')"
+          : "${identity:?The certificate does not contain a valid Developer ID Application identity}"
+
+          KEYMAP_SIGNING_IDENTITY="$identity" Scripts/package-release.sh "$GITHUB_REF_NAME"
+
+      - name: Publish GitHub Release and appcast
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          output="dist/release-$GITHUB_REF_NAME"
+          gh release create "$GITHUB_REF_NAME" \
+            "$output/KeyMap-$GITHUB_REF_NAME-macOS.zip" "$output/appcast.xml" \
+            --verify-tag --latest --title "KeyMap ${GITHUB_REF_NAME#v}" \
+            --notes-file "$output/KeyMap-$GITHUB_REF_NAME-macOS.md"

@@ -7,11 +7,17 @@
     <key>CFBundleExecutable</key><string>KeyMap</string>
     <key>CFBundleIdentifier</key><string>com.ashtonsidhu.keymap</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>1.0.0</string>
-    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleShortVersionString</key><string>1.1.0</string>
+    <key>CFBundleVersion</key><string>1.1.0</string>
     <key>LSMinimumSystemVersion</key><string>13.0</string>
     <key>LSUIElement</key><true/>
     <key>NSHumanReadableCopyright</key><string>Copyright © 2026 Ashton Sidhu</string>
     <key>NSHighResolutionCapable</key><true/>
+    <key>SUFeedURL</key><string>https://github.com/Ashton-Sidhu/KeyMap/releases/latest/download/appcast.xml</string>
+    <key>SUPublicEDKey</key><string>f1FudY7ORIucudJtrFFi5h+O+O43mSyWq2/at9OG8OE=</string>
+    <key>SUEnableAutomaticChecks</key><true/>
+    <key>SUAutomaticallyUpdate</key><true/>
+    <key>SUVerifyUpdateBeforeExtraction</key><true/>
+    <key>SURequireSignedFeed</key><true/>
 </dict>
 </plist>
