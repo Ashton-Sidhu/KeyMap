@@ -20,7 +20,7 @@ Open `dist/KeyMap.app`. The build script uses a local ad-hoc signature and leave
 2. Click **Add App…**, select an app, and press the shortcut you want to assign.
 3. Click **Save**. Click an existing shortcut to change it, or use the row menu to remove it.
 4. Choose **Toggle Visibility** to hide an app when it’s already in front, or **Always Show** to keep bringing it forward.
-5. Turn on **Launch at login** to start KeyMap when you sign in.
+5. Turn on **Launch at Login** in the KeyMap menu to start KeyMap when you sign in. The same option is available in **Edit Shortcuts…**.
 
 Use Command, Option, or Control with a key, or use a function key. Shortcuts are stored by physical key position and apply across apps while KeyMap is running. KeyMap uses macOS global hotkey registration and needs no Accessibility or Input Monitoring permissions.
 

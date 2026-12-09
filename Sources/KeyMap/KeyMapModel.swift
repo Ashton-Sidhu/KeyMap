@@ -52,6 +52,7 @@ final class KeyMapModel: ObservableObject {
     private var canSave = true
 
     var bindings: [Binding] { configuration.bindings }
+    var launchAtLoginRequested: Bool { loginStatus == .enabled || loginStatus == .requiresApproval }
 
     init() {
         do {
@@ -159,14 +160,17 @@ final class KeyMapModel: ObservableObject {
         loginStatus = SMAppService.mainApp.status
     }
 
-    func setLaunchAtLogin(_ enabled: Bool) {
+    @discardableResult
+    func setLaunchAtLogin(_ enabled: Bool) -> Bool {
+        defer { updateLoginStatus() }
         do {
             if enabled { try SMAppService.mainApp.register() }
             else { try SMAppService.mainApp.unregister() }
+            return true
         } catch {
             alert = "Couldn’t change the login item. \(error.localizedDescription)"
+            return false
         }
-        updateLoginStatus()
     }
 
     private func save(_ updated: Configuration, reportError: Bool = true) -> String? {

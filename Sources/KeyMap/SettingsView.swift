@@ -67,8 +67,8 @@ struct SettingsView: View {
                     Spacer()
 
                     Toggle("Launch at login", isOn: SwiftUI.Binding(
-                        get: { model.loginStatus == .enabled || model.loginStatus == .requiresApproval },
-                        set: model.setLaunchAtLogin
+                        get: { model.launchAtLoginRequested },
+                        set: { model.setLaunchAtLogin($0) }
                     ))
                     .toggleStyle(.switch)
                 }
